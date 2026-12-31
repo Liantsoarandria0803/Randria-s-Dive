@@ -11,6 +11,7 @@ This repository is a customized continuation of [BUA Dive](https://github.com/Al
 - The application can run desktop tasks through a provider configured by the user. AI access is not bundled or unlimited; provider quotas, availability, and billing still apply.
 - With Groq text access and Qwen3.8-27B selected, quota or model-access errors trigger fallback attempts to GPT-OSS 120B, GPT-OSS 20B, and Muse Spark Open. For image requests, Muse is tried first. If a text-only fallback is used, the screenshot is omitted and the app reports that limitation.
 - Groq online speech recognition uses Whisper large-v3-turbo and can retry with Whisper large-v3. These are online services; the ASR models are not downloaded. An account-wide quota can still prevent both attempts.
+- Closing the Companion window quits the application and runs the microphone and provider shutdown path instead of hiding the app in the tray.
 - The repository contains source code, not prebuilt release binaries. Windows packaging is currently unsigned. macOS packaging is not notarized unless signing and notarization credentials are configured.
 
 ## Contributions by Liantsoa Randria
@@ -19,6 +20,7 @@ This repository is a customized continuation of [BUA Dive](https://github.com/Al
 - Added Groq text-model fallback handling for quota and model-access errors, with user notices when a fallback drops screenshot input.
 - Added online Groq ASR using Whisper large-v3-turbo with Whisper large-v3 as the fallback.
 - Improved quota and microphone error handling so users get clearer feedback when a provider or audio input cannot be used.
+- Changed window close behavior to quit the application and shut down its background services.
 - Updated the Windows, macOS, and Linux packaging and GitHub release workflows for the Randria's Dive name.
 
 ## Installation

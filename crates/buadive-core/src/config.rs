@@ -701,7 +701,7 @@ pub struct AppConfig {
     /// Write replies on a blank part of the screen instead of in the notch (macOS)
     #[serde(default)]
     pub answers_on_screen: bool,
-    /// Closing the companion window hides it to the system tray and keeps the Dynamic Notch & hotkeys active
+    /// Legacy setting retained for existing config files. Closing the Companion now always quits.
     #[serde(default = "default_true")]
     pub close_to_tray: bool,
     /// Launch BUA Dive quietly in the background (notch + tray) when Windows starts
@@ -1160,8 +1160,8 @@ mod tests {
     #[test]
     fn notch_and_tray_preferences_are_independent_and_survive_a_reload() {
         // Configs written before these settings existed must still load cleanly:
-        // close_to_tray defaults to true so closing keeps the Dynamic Notch & tray alive,
-        // while hide_notch and launch_at_startup default to false.
+        // Legacy close_to_tray still deserializes, but closing the Companion always quits.
+        // hide_notch and launch_at_startup continue to default to false.
         let mut old = serde_json::to_value(AppConfig::default()).unwrap();
         let fields = old.as_object_mut().unwrap();
         assert!(fields.remove("floating_notch").is_some());

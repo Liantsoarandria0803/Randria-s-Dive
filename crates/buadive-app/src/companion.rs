@@ -1135,8 +1135,8 @@ impl CompanionState {
         });
     }
 
-    /// Hides the window to the tray when that setting is on. Returns `false` when the window
-    /// should close as usual, including when there is no tray icon to bring it back.
+    /// Legacy behavior retained for the existing config unit tests.
+    #[cfg(test)]
     fn hide_to_tray(&self, tray_ready: bool) -> bool {
         let Some(app) = &self.app_handle else { return false };
         if !self.cfg_snapshot.close_to_tray || !tray_ready {
@@ -1500,12 +1500,7 @@ fn build_custom_titlebar(s: &CompanionState) -> El {
         )
         .child(
             win_btn("win-close", &ICON_WIN_CLOSE, Color::srgb(0xB91C1C), "Close")
-                .on_press(|s: &mut CompanionState, tx: &mut Tx| {
-                    // `close_window` skips the close-request hook, so check here as well.
-                    if !s.hide_to_tray(crate::notch::tray_ready()) {
-                        tx.close_window();
-                    }
-                }),
+                .on_press(|_: &mut CompanionState, tx: &mut Tx| tx.close_window()),
         )
 }
 
@@ -3295,17 +3290,6 @@ fn control_settings(s: &CompanionState, k: &Kit, stack: bool) -> El {
                 k,
             )))
             .child(toggle_row(
-                &format!("Close to {TRAY}"),
-                &format!("Closing the window hides it to the {TRAY} while keeping the Dynamic Notch and shortcuts active."),
-                s.cfg_snapshot.close_to_tray,
-                "sw-close-tray",
-                |s: &mut CompanionState| {
-                    s.cfg_snapshot.close_to_tray = !s.cfg_snapshot.close_to_tray;
-                    s.commit_config(true);
-                },
-                k,
-            ))
-            .child(toggle_row(
                 if cfg!(target_os = "linux") { "Start at login" } else { "Start with Windows" },
                 if cfg!(target_os = "linux") { "Launch quietly in the background (notch + tray) when you sign in." } else { "Launch quietly in the background (notch + tray) when you sign in to Windows." },
                 s.cfg_snapshot.launch_at_startup,
@@ -4052,16 +4036,11 @@ fn handle_key_capture(s: &mut CompanionState, ev: &KeyEvent, _tx: &mut Tx) -> bo
     true
 }
 
-/// Where the app lives while its window is closed.
-const TRAY: &str = if cfg!(target_os = "macos") { "menu bar" } else { "tray" };
-
 /// Handles closes that come from the system, such as Alt+F4, Cmd+W or the taskbar's Close window.
-fn handle_close_request(s: &mut CompanionState, _tx: &mut Tx) -> CloseResponse {
-    if s.hide_to_tray(crate::notch::tray_ready()) {
-        CloseResponse::Defer
-    } else {
-        CloseResponse::Close
-    }
+fn handle_close_request(_s: &mut CompanionState, _tx: &mut Tx) -> CloseResponse {
+    // Closing the Companion is an application quit. Returning Close lets run_gui finish its
+    // microphone, provider, shortcut, and runtime shutdown path.
+    CloseResponse::Close
 }
 
 /// Applies the executable's embedded BUA PNG icon (`buadive.ico` resource #1) to our Win32 window
