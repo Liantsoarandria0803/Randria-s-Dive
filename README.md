@@ -25,18 +25,17 @@ This repository is a customized continuation of [BUA Dive](https://github.com/Al
 
 ### Windows x64
 
-Build from the repository root with the Rust MSVC toolchain and Windows SDK installed:
+Open PowerShell in the repository root with the Rust MSVC toolchain and Windows SDK installed. Run the packaging command there so build errors remain visible; the execution-policy bypass applies only to that PowerShell process:
 
-    .\scripts\package.ps1
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1
 
 Run the generated setup executable:
 
     .\target\release\Randrias-Dive-Setup.exe
 
-It copies the app to your per-user Programs folder, creates a Start menu shortcut, and launches it. To run a portable build instead:
+The setup window closes after copying the app to your per-user Programs folder and starting it. The generated portable executable is also available at:
 
-    cargo build --locked --release -p buadive-app
-    .\target\release\buadive.exe
+    .\build\cargo\release\buadive.exe
 
 Choose a provider in Settings and sign in or enter your own API key. For Groq speech recognition, add the Groq ASR key in Settings → Voice.
 
