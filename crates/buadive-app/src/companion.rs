@@ -4043,6 +4043,9 @@ fn handle_close_request(_s: &mut CompanionState, _tx: &mut Tx) -> CloseResponse 
     CloseResponse::Close
 }
 
+/// Platform label used by the hide-notch setting.
+const TRAY: &str = if cfg!(target_os = "macos") { "menu bar" } else { "tray" };
+
 /// Applies the executable's embedded BUA PNG icon (`buadive.ico` resource #1) to our Win32 window
 /// so the Windows taskbar and Alt-Tab switcher show the crisp Randria's Dive logo instead of a generic exe icon.
 #[cfg(windows)]
